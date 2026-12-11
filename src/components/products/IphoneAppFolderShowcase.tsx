@@ -170,7 +170,7 @@ export function IphoneAppFolderShowcase({
                         </div>
                       )}
                     </div>
-                    <span className="mt-2 block w-full truncate text-center text-[9px] font-semibold text-brand-primary/55">
+                    <span className="mt-1.5 block whitespace-nowrap text-center text-[12px] font-medium leading-tight tracking-[-0.01em] text-[#1d1d1f]/85">
                       {featured.name}
                     </span>
                   </button>

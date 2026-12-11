@@ -171,7 +171,7 @@ function StoreBadge({
 
 function StoreBadges({ tool }: { tool: Tool }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-black/[0.06] pt-4">
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-black/[0.06] pt-4">
       {tool.appStoreBadge ? (
         <StoreBadge
           src="/badges/app-store-badge.svg"
