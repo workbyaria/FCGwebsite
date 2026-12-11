@@ -77,7 +77,16 @@ function PlaceholderIcon({ size }: { size: "micro" | "grid" }) {
   );
 }
 
-export function IphoneAppFolderShowcase({ tools }: { tools: FolderShowcaseTool[] }) {
+export function IphoneAppFolderShowcase({
+  tools,
+  featured,
+  onFeaturedTap,
+}: {
+  tools: FolderShowcaseTool[];
+  /** Standalone app shown on the home screen next to the folder */
+  featured?: FolderShowcaseTool;
+  onFeaturedTap?: () => void;
+}) {
   const reduceMotion = useReducedMotion();
   const labelId = useId();
   const [open, setOpen] = useState(false);
@@ -136,7 +145,37 @@ export function IphoneAppFolderShowcase({ tools }: { tools: FolderShowcaseTool[]
                 Home
               </p>
 
-              <div className="mt-8 flex flex-1 flex-col items-center">
+              <div className="mt-8 flex flex-1 items-start justify-center gap-6">
+                {featured ? (
+                  <button
+                    type="button"
+                    onClick={onFeaturedTap}
+                    aria-label={`Open ${featured.name}`}
+                    className="group flex w-[76px] flex-col items-center rounded-[22px] outline-none transition-transform duration-300 ease-apple focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-transparent active:scale-[0.97]"
+                  >
+                    <div className="grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-[22px] shadow-[0_12px_40px_rgba(80,90,110,0.12)] transition-shadow duration-300 ease-apple group-hover:shadow-[0_16px_48px_rgba(80,90,110,0.16)]">
+                      {featured.logoSrc ? (
+                        <Image
+                          src={featured.logoSrc}
+                          alt=""
+                          width={76}
+                          height={76}
+                          className={`h-full w-full object-cover ${featured.logoBgClass ?? ""}`}
+                        />
+                      ) : (
+                        <div
+                          className={`grid h-full w-full place-items-center bg-gradient-to-br ${featured.accent} text-sm font-semibold text-brand-primary`}
+                        >
+                          {featured.badge}
+                        </div>
+                      )}
+                    </div>
+                    <span className="mt-2 block w-full truncate text-center text-[9px] font-semibold text-brand-primary/55">
+                      {featured.name}
+                    </span>
+                  </button>
+                ) : null}
+
                 <button
                   type="button"
                   onClick={() => setOpen(true)}

@@ -4,11 +4,16 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import { IphoneAppFolderShowcase } from "@/components/products/IphoneAppFolderShowcase";
+import { sectionsConfig } from "@/config/sections";
 
 type Tool = {
   id: string;
   name: string;
-  category: "Consumer Tools" | "Professional Tools" | "AI Agent Solutions";
+  category:
+    | "Consumer Tools"
+    | "Professional Tools"
+    | "AI Agent Solutions"
+    | "Wellness & Lifestyle";
   blurb: string;
   details: string;
   accent: string;
@@ -18,6 +23,10 @@ type Tool = {
   logoBgClass?: string;
   /** Use "contain" for circular / non-square marks */
   logoFit?: "cover" | "contain";
+  /** Show the "Download on the App Store" badge under the card */
+  appStoreBadge?: boolean;
+  /** App Store link; leave empty until the app is live (badge shows without a link) */
+  appStoreUrl?: string;
 };
 
 const TOOLS: Tool[] = [
@@ -99,7 +108,54 @@ const TOOLS: Tool[] = [
     accent: "from-[#E8DDD1] to-[#B9EAFF]",
     badge: "TP",
   },
+  {
+    id: "matchaclub",
+    name: "MatchaClub",
+    category: "Wellness & Lifestyle",
+    blurb: "Check in every cup and discover matcha spots near you.",
+    details:
+      "MatchaClub is a social app for matcha lovers: log every cup, find matcha spots nearby, vote for your city's best matcha, and join the conversation in Clubbing.",
+    accent: "from-[#DCEBC8] to-[#F5F2ED]",
+    badge: "MC",
+    logoSrc: "/logos/matchaclub-logo.png",
+    logoBgClass: "bg-white",
+    appStoreBadge: true,
+    appStoreUrl: "",
+  },
 ];
+
+/** Shown as its own app on the iPhone home screen, first category, expanded by default */
+const FEATURED_ID = "matchaclub";
+
+function AppStoreBadge({ url }: { url?: string }) {
+  const badge = (
+    <Image
+      src="/badges/app-store-badge.svg"
+      alt="Download on the App Store"
+      width={120}
+      height={40}
+      unoptimized
+      className="h-10 w-auto"
+    />
+  );
+
+  return (
+    <div className="mt-4 flex border-t border-black/[0.06] pt-4">
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-[7px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+        >
+          {badge}
+        </a>
+      ) : (
+        badge
+      )}
+    </div>
+  );
+}
 
 function AppLogo({
   badge,
@@ -158,7 +214,8 @@ function ToolCard({
   return (
     <motion.article
       layout
-      className="rounded-2xl border border-black/[0.08] bg-white/95 p-4 shadow-[0_6px_30px_rgba(150,126,111,0.08)] backdrop-blur"
+      id={`tool-${tool.id}`}
+      className="scroll-mt-28 rounded-2xl border border-black/[0.08] bg-white/95 p-4 shadow-[0_6px_30px_rgba(150,126,111,0.08)] backdrop-blur"
     >
       <button
         type="button"
@@ -207,6 +264,8 @@ function ToolCard({
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      {tool.appStoreBadge ? <AppStoreBadge url={tool.appStoreUrl} /> : null}
     </motion.article>
   );
 }
@@ -222,7 +281,9 @@ function CategorySection({
   expandedId: string | null;
   onToggle: (id: string) => void;
 }) {
-  const itemLabel = title === "AI Agent Solutions" ? "solutions" : "apps";
+  const itemLabel =
+    (title === "AI Agent Solutions" ? "solution" : "app") +
+    (items.length === 1 ? "" : "s");
 
   return (
     <section className="rounded-[1.5rem] border border-black/[0.07] bg-brand-canvas/65 p-4 md:p-5">
@@ -249,7 +310,21 @@ function CategorySection({
 }
 
 export default function ProductsPage() {
-  const [expandedId, setExpandedId] = useState<string | null>("spinmeal");
+  const [expandedId, setExpandedId] = useState<string | null>(FEATURED_ID);
+
+  const featured = TOOLS.find((t) => t.id === FEATURED_ID);
+  const folderTools = useMemo(
+    () => TOOLS.filter((t) => t.id !== FEATURED_ID),
+    []
+  );
+
+  const openFeatured = () => {
+    setExpandedId(FEATURED_ID);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`tool-${FEATURED_ID}`)
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  };
 
   const consumer = useMemo(
     () => TOOLS.filter((t) => t.category === "Consumer Tools"),
@@ -263,6 +338,10 @@ export default function ProductsPage() {
     () => TOOLS.filter((t) => t.category === "AI Agent Solutions"),
     []
   );
+  const wellness = useMemo(
+    () => TOOLS.filter((t) => t.category === "Wellness & Lifestyle"),
+    []
+  );
 
   const toggle = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -271,43 +350,65 @@ export default function ProductsPage() {
   return (
     <main className="bg-white px-6 py-20 md:py-24">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-10 md:mb-12">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-brand-primary/40">
-            Products
-          </p>
-          <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight text-brand-primary md:text-6xl">
-            Simple, smart tools for consumers and professionals.
-          </h1>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-brand-secondary/55 bg-white/70 px-3 py-1.5 text-xs font-medium tracking-wide text-brand-primary/70">
-            <span>B2C Mobile APP</span>
-            <span aria-hidden>•</span>
-            <span>B2B Systems</span>
-            <span aria-hidden>•</span>
-            <span>AI Agents</span>
+        {sectionsConfig.productsHeader && (
+          <div className="mb-10 md:mb-12">
+            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-brand-primary/40">
+              Products
+            </p>
+            <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight text-brand-primary md:text-6xl">
+              Simple, smart tools for consumers and professionals.
+            </h1>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-brand-secondary/55 bg-white/70 px-3 py-1.5 text-xs font-medium tracking-wide text-brand-primary/70">
+              <span>B2C Mobile APP</span>
+              <span aria-hidden>•</span>
+              <span>B2B Systems</span>
+              <span aria-hidden>•</span>
+              <span>AI Agents</span>
+            </div>
           </div>
-        </div>
+        )}
 
-        <IphoneAppFolderShowcase tools={TOOLS} />
+        {sectionsConfig.productsAppShowcase && (
+          <IphoneAppFolderShowcase
+            tools={folderTools}
+            featured={featured}
+            onFeaturedTap={openFeatured}
+          />
+        )}
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <CategorySection
-            title="Consumer Tools"
-            items={consumer}
-            expandedId={expandedId}
-            onToggle={toggle}
-          />
-          <CategorySection
-            title="Professional Tools"
-            items={professional}
-            expandedId={expandedId}
-            onToggle={toggle}
-          />
-          <CategorySection
-            title="AI Agent Solutions"
-            items={aiAgents}
-            expandedId={expandedId}
-            onToggle={toggle}
-          />
+          {sectionsConfig.productsWellnessLifestyle && (
+            <CategorySection
+              title="Wellness & Lifestyle"
+              items={wellness}
+              expandedId={expandedId}
+              onToggle={toggle}
+            />
+          )}
+          {sectionsConfig.productsConsumerTools && (
+            <CategorySection
+              title="Consumer Tools"
+              items={consumer}
+              expandedId={expandedId}
+              onToggle={toggle}
+            />
+          )}
+          {sectionsConfig.productsProfessionalTools && (
+            <CategorySection
+              title="Professional Tools"
+              items={professional}
+              expandedId={expandedId}
+              onToggle={toggle}
+            />
+          )}
+          {sectionsConfig.productsAiAgents && (
+            <CategorySection
+              title="AI Agent Solutions"
+              items={aiAgents}
+              expandedId={expandedId}
+              onToggle={toggle}
+            />
+          )}
         </div>
       </div>
     </main>
