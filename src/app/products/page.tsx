@@ -27,6 +27,10 @@ type Tool = {
   appStoreBadge?: boolean;
   /** App Store link; leave empty until the app is live (badge shows without a link) */
   appStoreUrl?: string;
+  /** Show the "Get it on Google Play" badge next to the App Store badge */
+  googlePlayBadge?: boolean;
+  /** Google Play link; leave empty until the app is live (badge shows without a link) */
+  googlePlayUrl?: string;
 };
 
 const TOOLS: Tool[] = [
@@ -121,38 +125,69 @@ const TOOLS: Tool[] = [
     logoBgClass: "bg-white",
     appStoreBadge: true,
     appStoreUrl: "",
+    googlePlayBadge: true,
+    googlePlayUrl: "",
   },
 ];
 
 /** Shown as its own app on the iPhone home screen, first category, expanded by default */
 const FEATURED_ID = "matchaclub";
 
-function AppStoreBadge({ url }: { url?: string }) {
+function StoreBadge({
+  src,
+  alt,
+  width,
+  url,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  url?: string;
+}) {
   const badge = (
     <Image
-      src="/badges/app-store-badge.svg"
-      alt="Download on the App Store"
-      width={120}
+      src={src}
+      alt={alt}
+      width={width}
       height={40}
       unoptimized
       className="h-10 w-auto"
     />
   );
 
+  return url ? (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rounded-[7px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+    >
+      {badge}
+    </a>
+  ) : (
+    badge
+  );
+}
+
+function StoreBadges({ tool }: { tool: Tool }) {
   return (
-    <div className="mt-4 flex border-t border-black/[0.06] pt-4">
-      {url ? (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-[7px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
-        >
-          {badge}
-        </a>
-      ) : (
-        badge
-      )}
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-black/[0.06] pt-4">
+      {tool.appStoreBadge ? (
+        <StoreBadge
+          src="/badges/app-store-badge.svg"
+          alt="Download on the App Store"
+          width={120}
+          url={tool.appStoreUrl}
+        />
+      ) : null}
+      {tool.googlePlayBadge ? (
+        <StoreBadge
+          src="/badges/google-play-badge.png"
+          alt="Get it on Google Play"
+          width={134}
+          url={tool.googlePlayUrl}
+        />
+      ) : null}
     </div>
   );
 }
@@ -265,7 +300,7 @@ function ToolCard({
         ) : null}
       </AnimatePresence>
 
-      {tool.appStoreBadge ? <AppStoreBadge url={tool.appStoreUrl} /> : null}
+      {tool.appStoreBadge || tool.googlePlayBadge ? <StoreBadges tool={tool} /> : null}
     </motion.article>
   );
 }

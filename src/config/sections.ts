@@ -19,7 +19,7 @@ export const sectionsConfig = {
   // Products – /products
   productsHeader: true,
   productsAppShowcase: true,
-  productsConsumerTools: false,
+  productsConsumerTools: true,
   productsProfessionalTools: true,
   productsAiAgents: false,
   productsWellnessLifestyle: true,

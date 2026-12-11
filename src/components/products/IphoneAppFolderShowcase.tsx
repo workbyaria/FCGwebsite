@@ -160,7 +160,7 @@ export function IphoneAppFolderShowcase({
                           alt=""
                           width={76}
                           height={76}
-                          className={`h-full w-full object-cover ${featured.logoBgClass ?? ""}`}
+                          className={`h-full w-full scale-[1.4] object-cover ${featured.logoBgClass ?? ""}`}
                         />
                       ) : (
                         <div
