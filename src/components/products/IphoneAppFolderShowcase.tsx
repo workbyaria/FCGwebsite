@@ -181,17 +181,19 @@ export function IphoneAppFolderShowcase({
                   onClick={() => setOpen(true)}
                   aria-expanded={open}
                   aria-haspopup="dialog"
-                  className="group relative w-[76px] rounded-[22px] border border-white/55 bg-white/35 p-2 shadow-[0_12px_40px_rgba(80,90,110,0.12)] outline-none backdrop-blur-xl transition-[transform,box-shadow] duration-300 ease-apple hover:bg-white/45 hover:shadow-[0_16px_48px_rgba(80,90,110,0.16)] focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-transparent active:scale-[0.97]"
+                  className="group flex w-[76px] flex-col items-center rounded-[22px] outline-none transition-transform duration-300 ease-apple focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-transparent active:scale-[0.97]"
                 >
-                  <div className="grid grid-cols-2 gap-1 place-items-center">
-                    {previewTools.map((t) => (
-                      <SquircleIcon key={t.id} tool={t} size="micro" />
-                    ))}
-                    {Array.from({ length: previewPlaceholders }).map((_, i) => (
-                      <PlaceholderIcon key={`p-${i}`} size="micro" />
-                    ))}
+                  <div className="grid h-[76px] w-[76px] place-items-center rounded-[22px] border border-white/55 bg-white/35 shadow-[0_12px_40px_rgba(80,90,110,0.12)] backdrop-blur-xl transition-[background-color,box-shadow] duration-300 ease-apple group-hover:bg-white/45 group-hover:shadow-[0_16px_48px_rgba(80,90,110,0.16)]">
+                    <div className="grid grid-cols-2 place-items-center gap-1">
+                      {previewTools.map((t) => (
+                        <SquircleIcon key={t.id} tool={t} size="micro" />
+                      ))}
+                      {Array.from({ length: previewPlaceholders }).map((_, i) => (
+                        <PlaceholderIcon key={`p-${i}`} size="micro" />
+                      ))}
+                    </div>
                   </div>
-                  <span className="mt-2 block truncate text-center text-[9px] font-semibold text-brand-primary/55">
+                  <span className="mt-1.5 block whitespace-nowrap text-center text-[12px] font-medium leading-tight tracking-[-0.01em] text-[#1d1d1f]/85">
                     FCG Apps
                   </span>
                 </button>
